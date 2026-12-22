@@ -1,10 +1,11 @@
 /**
  * 우리 반 롤링페이퍼 — Google Apps Script 백엔드
  *
- * 1) 구글 시트를 새로 만들고  [확장 프로그램 > Apps Script] 를 엽니다.
+ * 1) 구글 시트의 [확장 프로그램 > Apps Script] 또는 script.google.com 에서 새 프로젝트를 엽니다.
  * 2) 이 파일 내용을 Code.gs 에 붙여 넣습니다.
  * 3) 아래 INITIAL_ADMIN_PASSWORD 를 원하는 관리자 비밀번호로 바꿉니다.
  * 4) 함수 목록에서 setup 을 선택해 한 번 실행합니다. (권한 승인 필요)
+ *    시트에 연결되지 않은 단독 프로젝트라면 '롤링페이퍼 데이터' 스프레드시트를 새로 만들어 씁니다.
  * 5) [배포 > 새 배포 > 웹 앱]  실행 사용자: 나 / 액세스: 모든 사용자  로 배포하고
  *    나온 웹 앱 URL(…/exec)을 프론트엔드의 config.js 에 넣습니다.
  */
@@ -24,7 +25,12 @@ const COLORS = ['cream', 'pink', 'mint', 'sky', 'lemon', 'lilac', 'peach', 'coco
 /* ───────────────────────── 최초 설정 ───────────────────────── */
 
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  let ss = SpreadsheetApp.getActive();
+  if (!ss) {
+    const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+    ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('롤링페이퍼 데이터');
+    PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+  }
   Object.keys(SHEETS).forEach(function (name) {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold');
@@ -37,7 +43,9 @@ function setup() {
     const salt = Utilities.getUuid();
     p.setProperties({ ADMIN_SALT: salt, ADMIN_HASH: hash_(INITIAL_ADMIN_PASSWORD, salt) });
   }
-  Logger.log('설정 완료! 이제 웹 앱으로 배포하세요.');
+  const first = ss.getSheetByName('Sheet1') || ss.getSheetByName('시트1');
+  if (first && ss.getSheets().length > 1) ss.deleteSheet(first);
+  Logger.log('설정 완료! 데이터 시트: ' + ss.getUrl());
 }
 
 /** 관리자 비밀번호를 잊었을 때: INITIAL_ADMIN_PASSWORD 를 새 값으로 바꾸고 이 함수를 실행 */
@@ -345,8 +353,20 @@ function failAttempt_(key) {
 
 /* ───────────────────────── 시트 도우미 ───────────────────────── */
 
+let SS_CACHE = null;
+function ss_() {
+  if (SS_CACHE) return SS_CACHE;
+  SS_CACHE = SpreadsheetApp.getActive();
+  if (!SS_CACHE) {
+    const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+    if (!id) throw new Error('시트가 없습니다. Apps Script에서 setup()을 실행하세요.');
+    SS_CACHE = SpreadsheetApp.openById(id);
+  }
+  return SS_CACHE;
+}
+
 function sheet_(name) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   if (!sh) throw new Error('시트가 없습니다. Apps Script에서 setup()을 실행하세요.');
   return sh;
 }
