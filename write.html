@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>롤링페이퍼 쓰기</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .room-head { text-align: center; margin: 8px 0 24px; }
+  .room-head h1 { font-size: clamp(27px, 6vw, 40px); font-weight: 850; letter-spacing: -.028em; margin: 12px 0 0; line-height: 1.25; }
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .name-btn {
+    padding: 15px 8px; border-radius: var(--r-md); border: 1px solid var(--hairline); background: rgba(255,255,255,.85);
+    font-weight: 700; font-size: 17px; cursor: pointer; transition: .2s; box-shadow: 0 2px 8px rgba(50,68,110,.05);
+  }
+  .name-btn:hover { border-color: rgba(59,99,246,.35); color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+  .search { margin-bottom: 14px; }
+  .to-line { font-family: var(--title); font-weight: 400; font-size: 30px; margin: 0 0 14px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .to-line small { font-family: var(--hand); font-size: 28px; color: var(--primary); font-weight: 700; }
+  .note.editor { padding: 22px 20px 14px; transform: rotate(-.6deg); }
+  .note.editor textarea {
+    width: 100%; min-height: 190px; border: 0; background: transparent; resize: none; outline: none;
+    font-family: var(--hand); font-size: 24px; line-height: 1.35; color: inherit;
+  }
+  .note.editor textarea::placeholder { color: currentColor; opacity: .45; }
+  .counter { text-align: right; font-family: var(--ui); font-size: 12px; opacity: .6; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+  .swatch { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .1); cursor: pointer; padding: 0; }
+  .swatch { transition: transform .25s var(--ux-spring); }
+  .swatch[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 3px; transform: scale(1.08); }
+  .done { text-align: center; padding: 30px 10px; }
+  .done .big { font-size: 64px; }
+  .done h2 { font-size: 28px; font-weight: 850; letter-spacing: -.028em; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark">롤</span>우리 반 롤링페이퍼</a>
+</header>
+
+<main class="wrap narrow">
+  <!-- 코드 입력 -->
+  <section id="vCode" class="hidden">
+    <form class="card" id="codeForm">
+      <h2>방 코드 입력</h2>
+      <p class="sub">선생님이 알려준 6자리 코드를 입력하세요.</p>
+      <div class="row">
+        <input class="input grow" id="code" maxlength="6" style="font-size:24px;letter-spacing:6px;text-transform:uppercase;text-align:center;font-weight:700" required autocomplete="off">
+        <button class="btn primary lg">입장</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="vLoading" class="hidden" style="text-align:center;padding:60px"><span class="spin"></span></section>
+
+  <div id="vRoom" class="hidden">
+    <div class="room-head">
+      <span class="eyebrow" id="clsName">✨ 롤링페이퍼</span>
+      <h1 id="roomTitle">롤링페이퍼</h1>
+    </div>
+
+    <!-- 1. 대상 선택 -->
+    <section id="vPick">
+      <div class="card">
+        <h2>💌 누구에게 쓸까요?</h2>
+        <p class="sub">이름을 눌러 주세요.</p>
+        <input class="input search" id="search" placeholder="이름 찾기">
+        <div class="names" id="names"></div>
+      </div>
+    </section>
+
+    <!-- 2. 작성 -->
+    <section id="vWrite" class="hidden">
+      <button class="btn ghost sm" id="backBtn" type="button">← 다른 친구 고르기</button>
+      <div class="to-line" style="margin-top:10px"><span id="toName"></span><small>에게</small></div>
+      <div class="note editor" id="editor">
+        <textarea id="content" maxlength="400" placeholder="하고 싶은 말을 적어 주세요"></textarea>
+        <div class="counter"><span id="count">0</span> / 400</div>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <label class="field"><span>보내는 사람 (쓰지 않아도 돼요)</span>
+        <input class="input" id="fromName" maxlength="20" placeholder="예: 민수">
+      </label>
+      <button class="btn primary lg block" id="sendBtn" type="button">쪽지 붙이기</button>
+    </section>
+
+    <!-- 3. 완료 -->
+    <section id="vDone" class="hidden">
+      <div class="card done">
+        <div class="big">💌</div>
+        <h2>쪽지를 붙였어요!</h2>
+        <p class="muted" id="doneMsg"></p>
+        <button class="btn primary lg" id="againBtn" type="button">다른 친구에게도 쓰기</button>
+      </div>
+    </section>
+
+    <section id="vClosed" class="hidden">
+      <div class="card done">
+        <div class="big">🔒</div>
+        <h2>지금은 쓸 수 없어요</h2>
+        <p class="muted">선생님이 방을 닫아 두었어요.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  const { api, $, $$, esc, toast, busy, COLORS } = RP;
+  const views = ['vCode', 'vLoading', 'vRoom'];
+  const sub = ['vPick', 'vWrite', 'vDone', 'vClosed'];
+  const show = (id, list) => list.forEach(v => $('#' + v).classList.toggle('hidden', v !== id));
+
+  let code = (new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+  let room = null, target = null, color = 'cream';
+
+  $('#codeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    code = $('#code').value.trim().toUpperCase();
+    history.replaceState(null, '', '?c=' + encodeURIComponent(code));
+    load();
+  });
+
+  async function load() {
+    if (!code) return show('vCode', views);
+    show('vLoading', views);
+    try {
+      room = await api('roomGet', { code });
+      document.title = room.className + ' 롤링페이퍼';
+      $('#clsName').textContent = '✨ ' + [room.className, room.teacherName && '담임 ' + room.teacherName].filter(Boolean).join(' · ');
+      $('#roomTitle').textContent = room.title || '롤링페이퍼';
+      renderNames();
+      show('vRoom', views);
+      show(room.open ? 'vPick' : 'vClosed', sub);
+    } catch (e) {
+      toast(e.message, 'err');
+      $('#code').value = code;
+      show('vCode', views);
+    }
+  }
+
+  function renderNames() {
+    const q = $('#search').value.trim();
+    const list = room.students.filter(s => !q || s.name.includes(q));
+    $('#names').innerHTML = list.length
+      ? list.map(s => `<button class="name-btn" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')
+      : '<p class="muted">이름이 없어요.</p>';
+  }
+  $('#search').addEventListener('input', renderNames);
+  $('#names').addEventListener('click', e => {
+    const b = e.target.closest('.name-btn');
+    if (!b) return;
+    target = room.students.find(s => s.id === b.dataset.id);
+    $('#toName').textContent = target.name;
+    show('vWrite', sub);
+    window.scrollTo(0, 0);
+    $('#content').focus();
+  });
+
+  $('#swatches').innerHTML = COLORS.map(c =>
+    `<button type="button" class="swatch" title="${c.label}" aria-label="${c.label}" data-c="${c.key}" style="background:var(--c-${c.key})"></button>`).join('');
+  function setColor(c) {
+    color = c;
+    $('#editor').className = 'note editor ' + c;
+    $$('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.c === c));
+  }
+  $('#swatches').addEventListener('click', e => { const s = e.target.closest('.swatch'); if (s) setColor(s.dataset.c); });
+  setColor(localStorage.getItem('rp_color') || 'cream');
+
+  $('#content').addEventListener('input', () => { $('#count').textContent = $('#content').value.length; });
+  $('#fromName').value = localStorage.getItem('rp_from') || '';
+
+  $('#backBtn').onclick = () => show('vPick', sub);
+  $('#againBtn').onclick = () => { $('#search').value = ''; renderNames(); show('vPick', sub); window.scrollTo(0, 0); };
+
+  $('#sendBtn').onclick = () => {
+    const content = $('#content').value.trim();
+    if (!content) return toast('내용을 적어 주세요.', 'err');
+    busy($('#sendBtn'), async () => {
+      const fromName = $('#fromName').value.trim();
+      await api('roomPost', { code, studentId: target.id, fromName, content, color });
+      localStorage.setItem('rp_from', fromName);
+      localStorage.setItem('rp_color', color);
+      $('#content').value = ''; $('#count').textContent = '0';
+      $('#doneMsg').textContent = target.name + '의 롤링페이퍼에 쪽지가 붙었어요.';
+      show('vDone', sub);
+    }).catch(() => {});
+  };
+
+  load();
+</script>
+</body>
+</html>

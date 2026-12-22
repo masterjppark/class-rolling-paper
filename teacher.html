@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선생님 화면 · 우리 반 롤링페이퍼</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/paper.css">
+<style>
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tabs-slot { margin-bottom: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .qr-card { text-align: center; }
+  .qr-box { width: 220px; height: 220px; margin: 6px auto 10px; padding: 12px; background: #fff; border-radius: 22px; box-shadow: var(--shadow-sm); }
+  .qr-box svg, .qr-box img { width: 100%; height: 100%; display: block; }
+  .big-code { font-size: 42px; font-weight: 850; letter-spacing: 10px; color: var(--primary); line-height: 1.2; }
+  .share-tools { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .stu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .stu { display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; font: inherit; }
+  .stu b { font-size: 16px; }
+  .stu .cnt { margin-left: auto; }
+  .stu .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: 8px; }
+  .stu .x:hover { color: var(--danger); background: rgba(229, 72, 107, .1); }
+  .paper-tile { cursor: pointer; padding: 16px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--hairline); }
+  .paper-tile b { font-size: 18px; font-weight: 800; }
+  .paper-tile .bar { height: 6px; border-radius: 99px; background: rgba(59, 99, 246, .1); overflow: hidden; }
+  .paper-tile .bar i { display: block; height: 100%; background: var(--grad); border-radius: 99px; }
+  .paper-tile.zero b { color: var(--muted); }
+  .preview { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; width: min(1100px, calc(100vw - 80px)); }
+  .msg-list { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow: auto; padding: 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-start; }
+  .msg .note { flex: 1; font-size: 17px; line-height: 1.3; padding: 10px 12px 8px; }
+  .msg .note::before { display: none; }
+  .qr-full { text-align: center; padding: 30px 40px 40px; }
+  .qr-full .qr-box { width: min(62vh, 80vw); height: min(62vh, 80vw); }
+  .progress { font-weight: 700; color: var(--primary); }
+
+  /* Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+     (탭 부분만 사용 · 폭을 화면에 맞춤) */
+  .u039{position:relative;width:100%;max-width:560px}
+  .u039-tabs{position:relative;display:flex;padding:5px;border-radius:999px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
+  .u039-pill{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,80px);border-radius:999px;background:var(--ux-ink);transform:translateX(var(--x,5px));box-shadow:0 8px 16px -10px var(--ux-shadow-strong);transition:transform .5s var(--ux-spring),width .5s var(--ux-spring)}
+  .u039-tab{position:relative;flex:1;height:42px;border:0;padding:0 6px;border-radius:999px;background:none;font-size:14px;font-weight:680;color:var(--ux-ink-2);white-space:nowrap;transition:color .35s var(--ux-ease)}
+  .u039-tab[aria-selected="true"]{color:var(--ux-page)}
+  .u039-tab:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+  .tab-panel { animation: pageIn .45s var(--ux-ease) both; }
+
+  /* Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008
+     (명령어 대신 입장 주소·방 코드를 복사 · 폭을 카드에 맞춤) */
+  .u008{position:relative;width:100%;max-width:420px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0 auto}
+  .u008-tabs{display:flex;gap:4px;align-self:flex-start;margin-left:12px}
+  .u008-tab{height:30px;padding:0 12px;border:0;border-radius:9px;background:none;font-size:13px;font-weight:650;color:var(--ux-ink-3);transition:background-color .3s var(--ux-ease),color .3s var(--ux-ease)}
+  .u008-tab[aria-selected="true"]{background:var(--ux-surface);color:var(--ux-ink);box-shadow:0 0 0 1px var(--ux-line)}
+  .u008-box{position:relative;display:flex;align-items:center;width:100%;height:62px;padding:0 8px 0 18px;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 18px 32px -24px var(--ux-shadow-strong);overflow:visible;transition:box-shadow .45s var(--ux-ease)}
+  .u008-code{position:relative;flex:1;min-width:0;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;white-space:nowrap;text-overflow:ellipsis;color:var(--ux-ink)}
+  .u008-code em{font-style:normal;color:var(--ux-mint);margin-right:8px;user-select:none}
+  .u008-cmd{display:inline-block}
+  .u008-code::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ux-mint) 30%,transparent) 50%,transparent 80%);transform:translateX(-110%);pointer-events:none}
+  .u008.is-copied .u008-code::after{animation:u008-sweep .7s var(--ux-ease)}
+  @keyframes u008-sweep{to{transform:translateX(110%)}}
+  .u008-btn{position:relative;flex:none;width:46px;height:46px;border:0;padding:0;border-radius:13px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring)}
+  .u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
+  .u008-btn:active{transform:scale(.88)}
+  .u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+  .u008-btn svg{position:absolute;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
+  .u008-ok{opacity:0;transform:scale(.4) rotate(-30deg)}
+  .u008-ok path{stroke-width:2.6;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s var(--ux-ease) .1s}
+  .u008.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
+  .u008.is-copied .u008-cp{opacity:0;transform:scale(.4) rotate(30deg)}
+  .u008.is-copied .u008-ok{opacity:1;transform:none}
+  .u008.is-copied .u008-ok path{stroke-dashoffset:0}
+  .u008.is-copied .u008-box{box-shadow:0 0 0 1.5px var(--ux-mint),0 0 0 6px color-mix(in srgb,var(--ux-mint) 16%,transparent),0 18px 32px -24px var(--ux-shadow-strong)}
+  .u008-tip{position:absolute;right:-6px;top:-44px;padding:7px 12px;border-radius:10px;background:var(--ux-ink);color:var(--ux-page);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(8px) scale(.8);transform-origin:80% 100%;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
+  .u008-tip::after{content:"";position:absolute;right:24px;bottom:-5px;width:10px;height:10px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+  .u008.is-copied .u008-tip{opacity:1;transform:none}
+
+  /* Lucian UX/UI Prompt #013 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#013
+     (학생 작성 받기 켜기/끄기 · 높이를 줄임) */
+  .u013{--on:linear-gradient(135deg,#2FD8A8,#14B8A6 55%,#0EA5E9);position:relative;width:300px;max-width:100%;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;margin:0 auto}
+  .u013-sw{position:relative;width:140px;height:76px;border:0;padding:0;border-radius:999px;background:var(--ux-surface-3);touch-action:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.12),inset 0 0 0 1px var(--ux-line);transition:box-shadow .5s var(--ux-ease)}
+  .u013-sw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--on);opacity:0;transition:opacity .45s var(--ux-ease)}
+  .u013-sw:focus-visible{outline:2px solid var(--ux-accent);outline-offset:4px}
+  .u013.is-on .u013-sw::before{opacity:1}
+  .u013.is-on .u013-sw{box-shadow:inset 0 2px 6px rgba(0,0,0,.12),0 16px 30px -16px rgba(20,184,166,.8)}
+  .u013-knob{position:absolute;top:8px;left:8px;width:60px;height:60px;border-radius:999px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 14px -4px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.06);transition:left .5s var(--ux-spring),width .32s var(--ux-ease)}
+  .u013.is-on .u013-knob{left:72px}
+  .u013.is-stretch .u013-knob{width:84px;transition:left .5s var(--ux-spring),width .18s var(--ux-ease)}
+  .u013.is-on.is-stretch .u013-knob{left:48px}
+  .u013.is-drag .u013-knob{transition:width .2s var(--ux-ease)}
+  .u013-knob svg{width:24px;height:24px;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .u013-x{stroke:#A3A0AA;stroke-dasharray:14;stroke-dashoffset:0;transition:stroke-dashoffset .3s var(--ux-ease) .1s}
+  .u013-v{stroke:#14B8A6;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s var(--ux-ease)}
+  .u013.is-on .u013-x{stroke-dashoffset:14;transition-delay:0s}
+  .u013.is-on .u013-v{stroke-dashoffset:0;transition-delay:.18s}
+  .u013-txt{width:260px;max-width:100%;text-align:center}
+  .u013-txt b{display:block;font-size:18px;font-weight:740;letter-spacing:-.03em}
+  .u013-sub{position:relative;display:block;height:20px;margin-top:5px;overflow:hidden;font-size:14px;color:var(--ux-ink-3)}
+  .u013-sub span{display:block;line-height:20px;transition:transform .5s var(--ux-spring),opacity .3s var(--ux-ease)}
+  .u013-sub span+span{position:absolute;left:0;right:0;top:0;transform:translateY(100%);opacity:0;color:var(--ux-mint);font-weight:620}
+  .u013.is-on .u013-sub span:first-child{transform:translateY(-100%);opacity:0}
+  .u013.is-on .u013-sub span+span{transform:none;opacity:1}
+
+  @media (max-width: 860px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .preview { grid-template-columns: minmax(0, 1fr); }
+    .msg-list { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark">롤</span>우리 반 롤링페이퍼</a>
+  <nav>
+    <button class="btn ghost sm" id="refreshBtn" type="button">↻ 새로고침</button>
+    <button class="btn sm" id="logoutBtn" type="button">로그아웃</button>
+  </nav>
+</header>
+
+<main class="wrap" id="app" style="visibility:hidden">
+  <div class="head">
+    <div>
+      <span class="eyebrow" id="who">✨ 선생님</span>
+      <h1 class="page-title" id="clsTitle">우리 반 롤링페이퍼</h1>
+      <div class="muted" id="stats"></div>
+    </div>
+  </div>
+
+  <div class="tabs-slot">
+    <!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
+    <div class="ux u039">
+      <div class="u039-tabs" role="tablist" aria-label="선생님 메뉴">
+        <span class="u039-pill" aria-hidden="true"></span>
+        <button class="u039-tab" type="button" role="tab" aria-selected="true" data-panel="pShare">📱 공유</button>
+        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-panel="pStudents">📋 명단</button>
+        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-panel="pPapers">🖨️ 롤링페이퍼</button>
+        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-panel="pSettings">⚙️ 설정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 -->
+  <section class="tab-panel" id="pShare" role="tabpanel">
+    <div class="grid2">
+      <div class="card qr-card">
+        <div class="label-en">Share</div>
+        <h2>📱 QR로 입장</h2>
+        <p class="sub">학생이 휴대폰 카메라로 찍으면 바로 쓰기 화면이 열립니다.</p>
+        <div class="qr-box" id="qr"></div>
+        <div class="big-code" id="bigCode">------</div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button class="btn primary" id="qrFullBtn" type="button">🔍 QR 크게 보기</button>
+          <button class="btn" id="newCodeBtn" type="button">새 코드 발급</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label-en">Room</div>
+        <h2>🔗 주소와 코드 복사</h2>
+        <p class="sub">메신저나 학급 게시판에 붙여 넣어 공유하세요.</p>
+
+        <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
+        <div class="ux u008" id="copyEl">
+          <div class="u008-tabs" role="tablist" aria-label="복사할 내용">
+            <button class="u008-tab" type="button" role="tab" aria-selected="true" data-kind="url">입장 주소</button>
+            <button class="u008-tab" type="button" role="tab" aria-selected="false" data-kind="code">방 코드</button>
+          </div>
+          <div class="u008-box">
+            <code class="u008-code"><em aria-hidden="true">›</em><span class="u008-cmd"></span></code>
+            <button class="u008-btn" type="button" aria-label="복사">
+              <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+              <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+            </button>
+            <span class="u008-tip" role="status"></span>
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--hairline);margin:10px 0">
+
+        <!-- Lucian UX/UI Prompt #013 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#013 -->
+        <div class="ux u013" id="openEl">
+          <button class="u013-sw" type="button" role="switch" aria-checked="false">
+            <span class="u013-knob" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path class="u013-x" d="M7.5 7.5l9 9M16.5 7.5l-9 9"/><path class="u013-v" d="M5.5 12.5l4.5 4.5 8.5-9"/></svg>
+            </span>
+          </button>
+          <div class="u013-txt">
+            <b class="u013-lab">학생 쪽지 받기</b>
+            <span class="u013-sub" aria-live="polite"><span>지금은 방이 닫혀 있어요</span><span>학생들이 쪽지를 쓸 수 있어요</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 명단 -->
+  <section class="tab-panel hidden" id="pStudents" role="tabpanel">
+    <div class="grid2">
+      <div class="card">
+        <div class="label-en">Students</div>
+        <h2>📋 학생 이름 일괄 입력</h2>
+        <p class="sub">한 줄에 한 명씩, 또는 쉼표로 구분해 붙여 넣으세요. 엑셀 열을 복사해도 됩니다. 이미 있는 이름은 건너뜁니다.</p>
+        <textarea class="input" id="namesInput" rows="10" placeholder="김하늘&#10;이도윤&#10;박서연"></textarea>
+        <div class="row between" style="margin-top:12px">
+          <span class="muted small" id="namesCount">0명</span>
+          <button class="btn primary" id="addNamesBtn" type="button">명단에 추가</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <div><h2>👩‍🎓 우리 반 학생 <span class="badge" id="stuCount">0</span></h2></div>
+        </div>
+        <p class="sub">이름을 누르면 고칠 수 있어요. ✕는 학생과 그 학생이 받은 쪽지를 지웁니다.</p>
+        <div class="stu-grid" id="stuList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 롤링페이퍼 -->
+  <section class="tab-panel hidden" id="pPapers" role="tabpanel">
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="label-en">Print</div>
+          <h2>🖨️ 학생별 롤링페이퍼</h2>
+          <p class="sub" style="margin:0">학생을 누르면 미리 보고 쪽지를 정리할 수 있어요. 한 사람당 A4 한 장으로 맞춰집니다.</p>
+        </div>
+        <div class="row">
+          <span class="progress" id="allProgress"></span>
+          <button class="btn" id="printAllBtn" type="button">전체 인쇄</button>
+          <button class="btn primary" id="pdfAllBtn" type="button">전체 PDF 저장</button>
+        </div>
+      </div>
+      <div class="stu-grid" id="paperList" style="margin-top:20px"></div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="tab-panel hidden" id="pSettings" role="tabpanel">
+    <div class="grid2">
+      <form class="card" id="roomForm">
+        <div class="label-en">Settings</div>
+        <h2>🏫 학급 정보</h2>
+        <p class="sub">롤링페이퍼 종이와 학생 화면에 표시됩니다.</p>
+        <label class="field"><span>학급 이름</span><input class="input" id="sClass" maxlength="30" placeholder="예: 6학년 1반"></label>
+        <label class="field"><span>종이에 들어갈 한 마디 (도장)</span><input class="input" id="sTitle" maxlength="40" placeholder="예: 1년 동안 고마웠어!"></label>
+        <button class="btn primary" id="saveRoomBtn">저장</button>
+      </form>
+      <form class="card" id="pwForm">
+        <div class="label-en">Security</div>
+        <h2>🔒 비밀번호 바꾸기</h2>
+        <p class="sub">4자 이상으로 정해 주세요.</p>
+        <label class="field"><span>현재 비밀번호</span><input class="input" type="password" id="pwOld" required autocomplete="current-password"></label>
+        <label class="field"><span>새 비밀번호</span><input class="input" type="password" id="pwNew" required minlength="4" autocomplete="new-password"></label>
+        <button class="btn dark" id="pwBtn">바꾸기</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- 미리보기 모달 -->
+<div class="modal hidden" id="previewModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="pvTitle"></h3>
+      <div class="row">
+        <button class="btn sm" id="pvPrint" type="button">인쇄</button>
+        <button class="btn primary sm" id="pvPdf" type="button">PDF 저장</button>
+        <button class="btn ghost sm" data-close type="button">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="preview">
+        <div id="pvPaper"></div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px">받은 쪽지 <span class="badge" id="pvCount"></span></h3>
+          <div class="msg-list" id="pvMsgs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR 크게 -->
+<div class="modal hidden" id="qrModal">
+  <div class="modal-box qr-full">
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-close type="button">닫기 ✕</button></div>
+    <h2 class="page-title" id="qrModalTitle" style="margin-top:0"></h2>
+    <div class="qr-box" id="qrBig"></div>
+    <div class="big-code" id="qrBigCode" style="font-size:56px"></div>
+    <div class="muted" id="qrUrl" style="word-break:break-all"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/paper.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  const { api, $, $$, esc, toast, busy, baseUrl } = RP;
+  let token = sessionStorage.getItem('rp_teacher_token');
+  if (!token) location.replace('./');
+  let S = { teacher: {}, students: [], messages: [] };
+  let current = null; // 미리보기 중인 학생 id
+
+  const roomUrl = () => baseUrl() + 'write.html?c=' + encodeURIComponent(S.teacher.roomCode || '');
+  const msgsOf = id => S.messages.filter(m => m.studentId === id);
+  const paperData = s => ({ className: S.teacher.className, studentName: s.name, title: S.teacher.title, teacherName: S.teacher.name, messages: msgsOf(s.id) });
+
+  function handleAuth(e) {
+    if (/로그인/.test(e.message)) { sessionStorage.removeItem('rp_teacher_token'); setTimeout(() => location.replace('./'), 900); }
+  }
+
+  async function load() {
+    try {
+      S = await api('teacherGet', { token });
+      render();
+      $('#app').style.visibility = 'visible';
+    } catch (e) { toast(e.message, 'err'); handleAuth(e); }
+  }
+
+  function qrSvg(text, cell) {
+    if (!window.qrcode) return '<p class="muted small">QR을 불러오지 못했어요</p>';
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    return q.createSvgTag({ cellSize: cell || 6, margin: 0, scalable: true });
+  }
+
+  function render() {
+    const t = S.teacher;
+    document.title = (t.className || '') + ' · 롤링페이퍼';
+    $('#who').textContent = '✨ 담임 ' + t.name + ' 선생님';
+    $('#clsTitle').innerHTML = esc(t.className || '우리 반') + ' <span class="grad-text">롤링페이퍼</span>';
+    $('#stats').innerHTML = `학생 <strong>${S.students.length}</strong>명 · 쪽지 <strong>${S.messages.length}</strong>장`;
+    $('#bigCode').textContent = t.roomCode;
+    $('#qr').innerHTML = qrSvg(roomUrl());
+    copyCtl.refresh();
+    openCtl.set(!!t.roomOpen, true);
+    $('#sClass').value = t.className || '';
+    $('#sTitle').value = t.title || '';
+    renderStudents();
+    renderPapers();
+  }
+
+  function renderStudents() {
+    $('#stuCount').textContent = S.students.length;
+    $('#stuList').innerHTML = S.students.length ? S.students.map(s => `
+      <div class="tile stu" data-id="${esc(s.id)}">
+        <b class="rename" title="이름 고치기">${esc(s.name)}</b>
+        <span class="badge cnt">${msgsOf(s.id).length}</span>
+        <button class="x" type="button" title="삭제" aria-label="${esc(s.name)} 삭제">✕</button>
+      </div>`).join('') : '<p class="muted">아직 학생이 없어요. 왼쪽에 이름을 붙여 넣어 주세요.</p>';
+  }
+
+  function renderPapers() {
+    const max = Math.max(1, ...S.students.map(s => msgsOf(s.id).length));
+    $('#paperList').innerHTML = S.students.length ? S.students.map(s => {
+      const n = msgsOf(s.id).length;
+      return `<button class="tile paper-tile ${n ? '' : 'zero'}" type="button" data-id="${esc(s.id)}">
+        <b>${esc(s.name)}</b><span class="muted small">쪽지 ${n}장</span>
+        <span class="bar"><i style="width:${n / max * 100}%"></i></span></button>`;
+    }).join('') : '<p class="muted">명단 탭에서 학생을 먼저 추가해 주세요.</p>';
+  }
+
+  /* ── 탭 (Lucian #039) ── */
+  (function () {
+    var root = document.querySelector('.u039');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.u039-tab'));
+    var pill = root.querySelector('.u039-pill');
+    var cur = 0;
+    function movePill(animate) {
+      var t = tabs[cur];
+      if (!animate) pill.style.transition = 'none';
+      pill.style.setProperty('--x', t.offsetLeft + 'px');
+      pill.style.setProperty('--w', t.offsetWidth + 'px');
+      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+    }
+    function select(i, focus) {
+      cur = i;
+      tabs.forEach(function (t, k) {
+        t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1;
+        document.getElementById(t.dataset.panel).classList.toggle('hidden', k !== i);
+      });
+      if (focus) tabs[i].focus();
+      movePill(true);
+      sessionStorage.setItem('rp_tab', i);
+    }
+    tabs.forEach(function (t, i) {
+      t.setAttribute('aria-controls', t.dataset.panel);
+      t.addEventListener('click', function () { select(i); });
+      t.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, true); }
+      });
+    });
+    window.addEventListener('resize', function () { movePill(false); });
+    select(Number(sessionStorage.getItem('rp_tab') || 0));
+    movePill(false);
+    document.fonts && document.fonts.ready.then(function () { movePill(false); });
+    new MutationObserver(function () { movePill(false); }).observe(document.getElementById('app'), { attributes: true, attributeFilter: ['style'] });
+  })();
+
+  /* ── 복사 (Lucian #008) ── */
+  const copyCtl = (function () {
+    var root = document.getElementById('copyEl');
+    var btn = root.querySelector('.u008-btn');
+    var cmd = root.querySelector('.u008-cmd');
+    var tip = root.querySelector('.u008-tip');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.u008-tab'));
+    var t = 0, kind = 'url';
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function text() { return kind === 'url' ? roomUrl() : (S.teacher.roomCode || ''); }
+    function write(s) {
+      try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).catch(fallback.bind(null, s)); } catch (e) { /* 무시 */ }
+      fallback(s); return Promise.resolve();
+    }
+    function fallback(s) {
+      var ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* 무시 */ } ta.remove();
+    }
+    btn.addEventListener('click', function () {
+      write(text());
+      clearTimeout(t);
+      root.classList.remove('is-copied');
+      void root.offsetWidth;
+      root.classList.add('is-copied');
+      tip.textContent = '복사됨';
+      t = setTimeout(function () { if (root.isConnected) { root.classList.remove('is-copied'); tip.textContent = ''; } }, 1800);
+    });
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(i); });
+      tab.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); var n = (i + d + tabs.length) % tabs.length; select(n); tabs[n].focus(); }
+      });
+    });
+    function select(i) {
+      tabs.forEach(function (tb, k) { tb.setAttribute('aria-selected', String(k === i)); tb.tabIndex = k === i ? 0 : -1; });
+      kind = tabs[i].dataset.kind;
+      cmd.textContent = text();
+      if (cmd.animate && !rm) cmd.animate([{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.34,1.45,.64,1)' });
+    }
+    tabs.forEach(function (tb, k) { tb.tabIndex = k === 0 ? 0 : -1; });
+    return { refresh: function () { cmd.textContent = text(); } };
+  })();
+
+  /* ── 방 열기/닫기 스위치 (Lucian #013) ── */
+  const openCtl = (function () {
+    var root = document.getElementById('openEl');
+    var sw = root.querySelector('.u013-sw');
+    var knob = root.querySelector('.u013-knob');
+    var lab = root.querySelector('.u013-lab');
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var id = 'u013-l-' + Math.random().toString(36).slice(2, 7);
+    lab.id = id;
+    sw.setAttribute('aria-labelledby', id);
+    var on = false, t = 0;
+    function set(v, silent) {
+      if (v === on && silent) { root.classList.toggle('is-on', v); sw.setAttribute('aria-checked', String(v)); return; }
+      on = v;
+      root.classList.toggle('is-on', v);
+      sw.setAttribute('aria-checked', String(v));
+      if (!rm && !silent) {
+        root.classList.add('is-stretch');
+        clearTimeout(t);
+        t = setTimeout(function () { root.classList.remove('is-stretch'); }, 170);
+      }
+      if (!silent) save(v);
+    }
+    async function save(v) {
+      try {
+        await api('teacherUpdateRoom', { token: token, roomOpen: v });
+        S.teacher.roomOpen = v;
+        toast(v ? '방을 열었어요. 학생들이 쓸 수 있어요.' : '방을 닫았어요.', 'ok');
+      } catch (e) { toast(e.message, 'err'); set(!v, true); on = !v; root.classList.toggle('is-on', !v); }
+    }
+    var drag = null;
+    sw.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, moved: false, start: on ? 72 : 8 };
+      sw.setPointerCapture(e.pointerId);
+    });
+    sw.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var k = sw.getBoundingClientRect().width / sw.offsetWidth || 1;
+      var dx = (e.clientX - drag.x) / k;
+      if (Math.abs(dx) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      root.classList.add('is-drag');
+      var x = Math.max(8, Math.min(72, drag.start + dx));
+      knob.style.left = x + 'px';
+      knob.style.width = (60 + Math.min(18, Math.abs(dx) * 0.25)) + 'px';
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag; drag = null;
+      root.classList.remove('is-drag');
+      var x = parseFloat(knob.style.left || (on ? 72 : 8));
+      knob.style.left = ''; knob.style.width = '';
+      if (d.moved) { if ((x > 40) !== on) set(x > 40); sw._skip = true; }
+    }
+    sw.addEventListener('pointerup', end);
+    sw.addEventListener('pointercancel', end);
+    sw.addEventListener('click', function () {
+      if (sw._skip) { sw._skip = false; return; }
+      set(!on);
+    });
+    return { set: function (v) { on = v; root.classList.toggle('is-on', v); sw.setAttribute('aria-checked', String(v)); } };
+  })();
+
+  /* ── 공유 ── */
+  $('#qrFullBtn').onclick = () => {
+    $('#qrModalTitle').innerHTML = esc(S.teacher.className || '') + ' <span class="grad-text">롤링페이퍼</span>';
+    $('#qrBig').innerHTML = qrSvg(roomUrl(), 10);
+    $('#qrBigCode').textContent = S.teacher.roomCode;
+    $('#qrUrl').textContent = roomUrl();
+    $('#qrModal').classList.remove('hidden');
+  };
+  $('#newCodeBtn').onclick = () => {
+    if (!confirm('새 코드를 만들면 지금 QR·주소로는 들어올 수 없어요. 계속할까요?')) return;
+    busy($('#newCodeBtn'), async () => { await api('teacherUpdateRoom', { token, newCode: true }); await load(); toast('새 코드를 만들었어요.', 'ok'); }).catch(handleAuth);
+  };
+
+  /* ── 명단 ── */
+  const parseNames = () => $('#namesInput').value.split(/[\n,\t]+/).map(s => s.trim()).filter(Boolean);
+  $('#namesInput').addEventListener('input', () => { $('#namesCount').textContent = parseNames().length + '명'; });
+  $('#addNamesBtn').onclick = () => {
+    const names = parseNames();
+    if (!names.length) return toast('이름을 입력해 주세요.', 'err');
+    busy($('#addNamesBtn'), async () => {
+      const r = await api('teacherAddStudents', { token, names });
+      $('#namesInput').value = ''; $('#namesCount').textContent = '0명';
+      await load();
+      toast(`${r.added}명 추가했어요${r.skipped ? ` (중복 ${r.skipped}명 건너뜀)` : ''}.`, 'ok');
+    }).catch(handleAuth);
+  };
+  $('#stuList').addEventListener('click', async e => {
+    const tile = e.target.closest('.stu'); if (!tile) return;
+    const s = S.students.find(x => x.id === tile.dataset.id);
+    if (e.target.closest('.x')) {
+      const n = msgsOf(s.id).length;
+      if (!confirm(`${s.name} 학생을 지울까요?${n ? `\n받은 쪽지 ${n}장도 함께 지워집니다.` : ''}`)) return;
+      try { await api('teacherDeleteStudent', { token, id: s.id }); await load(); toast('지웠어요.', 'ok'); } catch (err) { toast(err.message, 'err'); handleAuth(err); }
+    } else if (e.target.closest('.rename')) {
+      const name = prompt('새 이름', s.name);
+      if (!name || name.trim() === s.name) return;
+      try { await api('teacherRenameStudent', { token, id: s.id, name: name.trim() }); await load(); } catch (err) { toast(err.message, 'err'); }
+    }
+  });
+
+  /* ── 롤링페이퍼 미리보기 · PDF ── */
+  $('#paperList').addEventListener('click', e => {
+    const b = e.target.closest('.paper-tile'); if (b) openPreview(b.dataset.id);
+  });
+  async function openPreview(id) {
+    current = id;
+    const s = S.students.find(x => x.id === id);
+    $('#pvTitle').textContent = s.name + ' 롤링페이퍼';
+    const msgs = msgsOf(id);
+    $('#pvCount').textContent = msgs.length;
+    $('#pvMsgs').innerHTML = msgs.length ? msgs.map(m => `
+      <div class="msg" data-id="${esc(m.id)}">
+        <div class="note ${esc(m.color)}">${esc(m.content)}${m.fromName ? `<span class="from">- ${esc(m.fromName)}</span>` : ''}</div>
+        <button class="btn ghost sm danger" type="button" title="쪽지 지우기">🗑</button>
+      </div>`).join('') : '<p class="muted">아직 받은 쪽지가 없어요.</p>';
+    $('#previewModal').classList.remove('hidden');
+    await Paper.render($('#pvPaper'), paperData(s));
+  }
+  $('#pvMsgs').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (!confirm('이 쪽지를 지울까요? 되돌릴 수 없어요.')) return;
+    try {
+      await api('teacherDeleteMessage', { token, id: b.closest('.msg').dataset.id });
+      await load(); openPreview(current); toast('쪽지를 지웠어요.', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  const fileName = s => `${S.teacher.className || '롤링페이퍼'}_${s}.pdf`.replace(/[\\/:*?"<>|\s]+/g, '_');
+  $('#pvPdf').onclick = () => {
+    const s = S.students.find(x => x.id === current);
+    busy($('#pvPdf'), () => Paper.toPdf([paperData(s)], fileName(s.name))).catch(() => {});
+  };
+  $('#pvPrint').onclick = () => { const s = S.students.find(x => x.id === current); Paper.print([paperData(s)]); };
+  $('#pdfAllBtn').onclick = () => {
+    if (!S.students.length) return toast('학생이 없어요.', 'err');
+    busy($('#pdfAllBtn'), () => Paper.toPdf(S.students.map(paperData), fileName('전체'),
+      (i, n) => { $('#allProgress').textContent = `${i} / ${n}`; }))
+      .catch(() => {}).finally(() => { $('#allProgress').textContent = ''; });
+  };
+  $('#printAllBtn').onclick = () => { if (S.students.length) Paper.print(S.students.map(paperData)); };
+
+  /* ── 설정 ── */
+  $('#roomForm').addEventListener('submit', e => {
+    e.preventDefault();
+    busy($('#saveRoomBtn'), async () => {
+      await api('teacherUpdateRoom', { token, className: $('#sClass').value, title: $('#sTitle').value });
+      await load(); toast('저장했어요.', 'ok');
+    }).catch(handleAuth);
+  });
+  $('#pwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    busy($('#pwBtn'), async () => {
+      const r = await api('teacherChangePassword', { token, oldPassword: $('#pwOld').value, newPassword: $('#pwNew').value });
+      token = r.token; sessionStorage.setItem('rp_teacher_token', token);
+      e.target.reset(); toast('비밀번호를 바꿨어요.', 'ok');
+    }).catch(() => {});
+  });
+
+  /* ── 공통 ── */
+  $$('.modal').forEach(m => m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden');
+  }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => m.classList.add('hidden')); });
+  $('#logoutBtn').onclick = () => { sessionStorage.removeItem('rp_teacher_token'); location.href = './'; };
+  $('#refreshBtn').onclick = () => busy($('#refreshBtn'), load).catch(() => {});
+
+  load();
+</script>
+</body>
+</html>

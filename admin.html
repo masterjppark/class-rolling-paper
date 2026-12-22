@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 · 우리 반 롤링페이퍼</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--hairline); vertical-align: middle; }
+  th { font-size: 13px; color: var(--muted); font-weight: 700; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+  .tbl-wrap { overflow-x: auto; }
+  @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark">롤</span>우리 반 롤링페이퍼</a>
+  <nav><button class="btn sm hidden" id="logoutBtn" type="button">로그아웃</button></nav>
+</header>
+
+<main class="wrap">
+  <section id="vLogin" class="narrow" style="margin:30px auto">
+    <form class="card" id="loginForm">
+      <div class="label-en">Admin</div>
+      <h2>🗂️ 관리자 로그인</h2>
+      <p class="sub">담임 선생님을 등록하고 관리합니다.</p>
+      <label class="field"><span>관리자 비밀번호</span><input class="input" type="password" id="adminPw" required autocomplete="current-password"></label>
+      <button class="btn primary block" id="loginBtn">로그인</button>
+    </form>
+  </section>
+
+  <section id="vMain" class="hidden">
+    <span class="eyebrow">✨ 관리자</span>
+    <h1 class="page-title">담임 선생님 <span class="grad-text">관리</span></h1>
+    <p class="muted" style="margin-top:0">선생님은 첫 화면에서 <strong>이름을 고르고 비밀번호로</strong> 입장합니다.</p>
+
+    <div class="grid">
+      <div style="display:grid;gap:20px">
+        <form class="card" id="addForm">
+          <h2>➕ 한 명 추가</h2>
+          <p class="sub">비밀번호는 4자 이상입니다.</p>
+          <label class="field"><span>이름</span><input class="input" id="tName" required maxlength="20" placeholder="예: 김담임"></label>
+          <label class="field"><span>학급</span><input class="input" id="tClass" maxlength="30" placeholder="예: 6학년 1반"></label>
+          <label class="field"><span>비밀번호</span><input class="input" id="tPw" required minlength="4" placeholder="초기 비밀번호"></label>
+          <button class="btn primary block" id="addBtn">추가</button>
+        </form>
+
+        <div class="card">
+          <h2>📋 여러 명 한 번에</h2>
+          <p class="sub">한 줄에 <strong>학급, 이름, 비밀번호</strong> 순서로 쓰세요. 엑셀에서 세 열을 복사해 붙여도 됩니다.</p>
+          <textarea class="input" id="bulk" rows="6" placeholder="6학년 1반, 김담임, 1234&#10;6학년 2반, 이담임, 5678"></textarea>
+          <button class="btn block" id="bulkBtn" type="button" style="margin-top:12px">한 번에 추가</button>
+        </div>
+
+        <form class="card" id="pwForm">
+          <h2>🔒 관리자 비밀번호 바꾸기</h2>
+          <label class="field" style="margin-top:12px"><span>새 비밀번호</span><input class="input" type="password" id="newAdminPw" required minlength="4" autocomplete="new-password"></label>
+          <button class="btn dark block" id="pwBtn">바꾸기</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>👩‍🏫 등록된 선생님 <span class="badge" id="count">0</span></h2>
+          <button class="btn ghost sm" id="reloadBtn" type="button">↻ 새로고침</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>학급</th><th>이름</th><th>방 코드</th><th>상태</th><th>학생</th><th>쪽지</th><th></th></tr></thead>
+            <tbody id="list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  const { api, $, esc, toast, busy } = RP;
+  let token = sessionStorage.getItem('rp_admin_token');
+  let list = [];
+
+  function showMain(on) {
+    $('#vLogin').classList.toggle('hidden', on);
+    $('#vMain').classList.toggle('hidden', !on);
+    $('#logoutBtn').classList.toggle('hidden', !on);
+  }
+
+  async function load() {
+    try {
+      list = await api('adminListTeachers', { token });
+      showMain(true);
+      $('#count').textContent = list.length;
+      $('#list').innerHTML = list.length ? list.map(t => `
+        <tr data-id="${esc(t.id)}">
+          <td>${esc(t.className)}</td><td><strong>${esc(t.name)}</strong></td>
+          <td class="code">${esc(t.roomCode)}</td>
+          <td><span class="badge ${t.roomOpen ? 'on' : 'off'}">${t.roomOpen ? '열림' : '닫힘'}</span></td>
+          <td class="num">${t.students}</td><td class="num">${t.messages}</td>
+          <td style="white-space:nowrap">
+            <button class="btn sm" data-act="edit" type="button">수정</button>
+            <button class="btn sm" data-act="pw" type="button">비번 재설정</button>
+            <button class="btn sm danger" data-act="del" type="button">삭제</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="7" class="muted">아직 등록된 선생님이 없어요.</td></tr>';
+    } catch (e) {
+      sessionStorage.removeItem('rp_admin_token'); token = null; showMain(false);
+      if (!/로그인/.test(e.message)) toast(e.message, 'err');
+    }
+  }
+
+  $('#loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    busy($('#loginBtn'), async () => {
+      const r = await api('adminLogin', { password: $('#adminPw').value });
+      token = r.token; sessionStorage.setItem('rp_admin_token', token);
+      $('#adminPw').value = '';
+      await load();
+    }).catch(() => {});
+  });
+
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    busy($('#addBtn'), async () => {
+      await api('adminAddTeachers', { token, teachers: [{ name: $('#tName').value, className: $('#tClass').value, password: $('#tPw').value }] });
+      e.target.reset(); await load(); toast('추가했어요.', 'ok');
+    }).catch(() => {});
+  });
+
+  $('#bulkBtn').onclick = () => {
+    const teachers = $('#bulk').value.split('\n').map(l => l.split(/\t|,/).map(s => s.trim())).filter(a => a.length >= 3 && a[1])
+      .map(a => ({ className: a[0], name: a[1], password: a[2] }));
+    if (!teachers.length) return toast('형식을 확인해 주세요: 학급, 이름, 비밀번호', 'err');
+    busy($('#bulkBtn'), async () => {
+      const r = await api('adminAddTeachers', { token, teachers });
+      $('#bulk').value = ''; await load(); toast(`${r.added}명 추가했어요.`, 'ok');
+    }).catch(() => {});
+  };
+
+  $('#list').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const t = list.find(x => x.id === b.closest('tr').dataset.id);
+    try {
+      if (b.dataset.act === 'edit') {
+        const className = prompt('학급', t.className); if (className === null) return;
+        const name = prompt('이름', t.name); if (!name) return;
+        await api('adminUpdateTeacher', { token, id: t.id, name, className });
+      } else if (b.dataset.act === 'pw') {
+        const password = prompt(`${t.name} 선생님의 새 비밀번호 (4자 이상)`); if (!password) return;
+        await api('adminUpdateTeacher', { token, id: t.id, password });
+        toast('비밀번호를 재설정했어요.', 'ok');
+      } else if (b.dataset.act === 'del') {
+        if (!confirm(`${t.name} 선생님을 삭제할까요?\n학생 명단 ${t.students}명과 쪽지 ${t.messages}장도 모두 지워지고 되돌릴 수 없습니다.`)) return;
+        await api('adminDeleteTeacher', { token, id: t.id });
+        toast('삭제했어요.', 'ok');
+      }
+      await load();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+
+  $('#pwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    busy($('#pwBtn'), async () => {
+      const r = await api('adminChangePassword', { token, newPassword: $('#newAdminPw').value });
+      token = r.token; sessionStorage.setItem('rp_admin_token', token);
+      e.target.reset(); toast('관리자 비밀번호를 바꿨어요.', 'ok');
+    }).catch(() => {});
+  });
+
+  $('#reloadBtn').onclick = () => busy($('#reloadBtn'), load).catch(() => {});
+  $('#logoutBtn').onclick = () => { sessionStorage.removeItem('rp_admin_token'); token = null; showMain(false); };
+
+  if (token) load(); else showMain(false);
+</script>
+</body>
+</html>
