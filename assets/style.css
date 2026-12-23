@@ -197,3 +197,13 @@ textarea.input { resize: vertical; min-height: 120px; line-height: 1.6; }
   .topbar { padding: 14px 16px; }
   .btn.lg { font-size: 16px; }
 }
+
+/* 쪽지 거르기 안내 */
+.filter-msg { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; animation: pageIn .3s ease both; }
+.filter-msg b { display: block; margin-bottom: 2px; font-size: 15.5px; }
+.filter-msg.block { background: rgba(229, 72, 107, .1); color: #a3233f; border: 1px solid rgba(229, 72, 107, .3); }
+.filter-msg.warn { background: rgba(255, 207, 112, .25); color: #7a4f00; border: 1px solid rgba(245, 158, 11, .35); }
+.note.editor.bad { box-shadow: 0 0 0 3px rgba(229, 72, 107, .45), var(--shadow-sm); }
+.note.editor.shake { animation: rpShake .4s ease; }
+@keyframes rpShake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@media (prefers-reduced-motion: reduce) { .note.editor.shake, .filter-msg { animation: none; } }

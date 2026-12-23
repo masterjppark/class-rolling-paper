@@ -112,6 +112,7 @@ const ACTIONS = {
     if (!isOpen_(t)) throw new Error('지금은 작성할 수 없어요. 선생님께 문의하세요.');
     const content = clean_(req.content, MAX_CONTENT);
     if (!content) throw new Error('내용을 입력해 주세요.');
+    if (hasBadWord_(content + ' ' + String(req.fromName || ''))) throw new Error('쓸 수 없는 표현(욕설·비속어)이 있어요. 고쳐서 다시 써 주세요.');
     const student = rows_('Students').filter(function (s) { return s.id === req.studentId && s.teacherId === t.id; })[0];
     if (!student) throw new Error('받는 친구를 다시 선택해 주세요.');
     return withLock_(function () {
@@ -408,6 +409,25 @@ function deleteWhere_(name, pred) {
   rows_(name).filter(pred).map(function (r) { return r._row; })
     .sort(function (a, b) { return b - a; })
     .forEach(function (row) { sh.deleteRow(row); });
+}
+
+/* 욕설·비속어 거르기 — assets/filter.js 의 BLOCK·ALLOW 와 같은 목록을 유지하세요.
+   띄어쓰기·숫자·기호를 끼워 넣어도 걸리도록 한글·영문 글자만 남겨 비교합니다. */
+const BLOCK_WORDS = [
+    '시발', '씨발', '씨빨', '시빨', '씨바', '씨팔', '시팔', '쓰발', 'ㅅㅂ', 'ㅆㅂ', 'ㅅ발', '시ㅂ', '씨ㅂ',
+    '씹새', '씹할', '씹창', '씹년', '씹놈',
+    '병신', '븅신', '빙신', '병쉰', 'ㅂㅅ', '등신',
+    '좆', '존나', '졸라', 'ㅈㄴ', 'ㅈㄹ', '지랄', '염병', '엠창', '엿먹',
+    '개새끼', '개새', '개색', '개쌔', '새끼', '쌔끼', '색히', '섀끼',
+    '니미', '느금', '니애미', '애미',
+    '미친놈', '미친년', '미친새', '미친개', '또라이', '똘아이', '썅', '쌍년', '쌍놈',
+    'fuck', 'shit', 'bitch', 'ssibal', 'sibal', 'tlqkf', 'qudtls',
+  ];
+const ALLOW_WORDS = ['시발점', '시발역', '시바견', '새끼손가락', '새끼발가락', '애비뉴', '느그적', '바보온달'];
+function hasBadWord_(text) {
+  let s = String(text || '').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-z]/g, '');
+  ALLOW_WORDS.forEach(function (w) { s = s.split(w).join(''); });
+  return BLOCK_WORDS.some(function (w) { return s.indexOf(w) >= 0; });
 }
 
 /** 수식으로 해석되지 않도록 */

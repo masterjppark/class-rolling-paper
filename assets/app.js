@@ -86,6 +86,7 @@
         if (!t.roomOpen) fail('지금은 작성할 수 없어요. 선생님께 문의하세요.');
         const content = clean(r.content, 400);
         if (!content) fail('내용을 입력해 주세요.');
+        if (window.RP_FILTER && RP_FILTER.check(content, r.fromName).level === 'block') fail('쓸 수 없는 표현(욕설·비속어)이 있어요. 고쳐서 다시 써 주세요.');
         const s = db.students.find(x => x.id === r.studentId && x.teacherId === t.id) || fail('받는 친구를 다시 선택해 주세요.');
         db.messages.push({ id: rid(), teacherId: t.id, studentId: s.id, fromName: clean(r.fromName, 20), content: content, color: COLORS.includes(r.color) ? r.color : 'cream', createdAt: new Date().toISOString() });
         return true;

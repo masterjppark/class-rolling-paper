@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 방법 · 우리 반 롤링페이퍼</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .guide-head { text-align: center; margin: 10px 0 26px; }
+  .guide-head p { color: var(--muted); margin: 6px 0 0; }
+  .tabs-slot { display: flex; justify-content: center; margin-bottom: 26px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+  .steps > li { counter-increment: s; position: relative; padding: 20px 22px 20px 74px; }
+  .steps > li::before {
+    content: counter(s); position: absolute; left: 20px; top: 20px; width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center; font-weight: 850; color: #fff; background: linear-gradient(135deg, #3b63f6, #8e9cff);
+    box-shadow: 0 8px 18px rgba(59, 99, 246, .25);
+  }
+  .steps h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .steps p, .steps ul { margin: 0; color: #3d4a63; }
+  .steps ul { padding-left: 18px; margin-top: 6px; }
+  .steps li li { margin: 3px 0; }
+  .tip { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 207, 112, .22); color: #8a5a00; font-size: 14.5px; }
+  .warn { background: rgba(229, 72, 107, .1); color: #b0304f; }
+  kbd { font-family: inherit; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 7px; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); white-space: nowrap; }
+  .faq { margin-top: 34px; }
+  .faq h2 { font-size: 22px; font-weight: 800; margin: 0 0 14px; }
+  .faq details { padding: 0; margin-bottom: 10px; overflow: hidden; }
+  .faq summary { cursor: pointer; padding: 16px 20px; font-weight: 750; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--primary); font-size: 20px; line-height: 1; transition: transform .25s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0; padding: 0 20px 18px; color: #3d4a63; }
+  .notice { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; margin-bottom: 16px; border: 1.5px solid rgba(229, 72, 107, .28); background: rgba(255, 240, 244, .82); }
+  .notice .ico { font-size: 30px; line-height: 1; }
+  .notice h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: #b0304f; }
+  .notice p, .notice ul { margin: 0; color: #4a3340; }
+  .notice ul { padding-left: 18px; margin-top: 6px; }
+  .notice.kid { border-color: rgba(59, 99, 246, .25); background: rgba(240, 245, 255, .85); }
+  .notice.kid h3 { color: var(--primary); }
+  .promise { list-style: none; padding: 0 !important; display: grid; gap: 6px; margin-top: 10px !important; }
+  .promise li { padding: 8px 12px; border-radius: 12px; background: #fff; font-weight: 650; }
+  .cta { display: flex; justify-content: center; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+
+  /* Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+     (탭 부분만 사용 · 폭을 화면에 맞춤) */
+  .u039{position:relative;width:100%;max-width:460px}
+  .u039-tabs{position:relative;display:flex;padding:5px;border-radius:999px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
+  .u039-pill{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,80px);border-radius:999px;background:var(--ux-ink);transform:translateX(var(--x,5px));box-shadow:0 8px 16px -10px var(--ux-shadow-strong);transition:transform .5s var(--ux-spring),width .5s var(--ux-spring)}
+  .u039-tab{position:relative;flex:1;height:42px;border:0;padding:0 6px;border-radius:999px;background:none;font-size:14.5px;font-weight:680;color:var(--ux-ink-2);white-space:nowrap;transition:color .35s var(--ux-ease)}
+  .u039-tab[aria-selected="true"]{color:var(--ux-page)}
+  .u039-tab:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+  .tab-panel { animation: pageIn .45s var(--ux-ease) both; }
+  @media (max-width: 520px) { .steps > li { padding: 18px 18px 18px 64px; } .steps > li::before { left: 16px; width: 34px; height: 34px; } }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark">롤</span>우리 반 롤링페이퍼</a>
+  <nav><a class="btn ghost sm" href="./">처음으로</a></nav>
+</header>
+
+<main class="wrap narrow" style="max-width:820px">
+  <div class="guide-head">
+    <span class="eyebrow">📖 사용 방법</span>
+    <h1 class="page-title">누구나 쉽게 쓰는 <span class="grad-text">롤링페이퍼</span></h1>
+    <p>내 역할을 골라 순서대로 따라 해 보세요.</p>
+  </div>
+
+  <div class="tabs-slot">
+    <!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
+    <div class="ux u039">
+      <div class="u039-tabs" role="tablist" aria-label="역할 선택">
+        <span class="u039-pill" aria-hidden="true"></span>
+        <button class="u039-tab" type="button" role="tab" aria-selected="true" data-panel="student">✏️ 학생</button>
+        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-panel="teacher">🍎 선생님</button>
+        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-panel="admin">🗂️ 관리자</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 -->
+  <section class="tab-panel" id="student" role="tabpanel">
+    <div class="card notice kid">
+      <div class="ico">🤝</div>
+      <div><h3>쓰기 전에 꼭 지켜요! 우리들의 약속</h3>
+        <p>롤링페이퍼는 친구에게 <strong>오래오래 남는 선물</strong>이에요. 받는 친구가 웃을 수 있도록 써 주세요.</p>
+        <ul class="promise">
+          <li>🙅 욕설·비속어·놀리는 별명은 쓰지 않아요.</li>
+          <li>💗 받는 친구가 기분 좋을 말만 써요. 장난이라도 상처가 될 수 있어요.</li>
+          <li>🙈 다른 친구의 비밀이나 외모 이야기는 쓰지 않아요.</li>
+          <li>✍️ 이름을 안 써도, 내가 쓴 쪽지에는 내가 책임져요.</li>
+        </ul></div>
+    </div>
+    <ol class="steps">
+      <li class="card"><h3>📱 방에 들어가기</h3>
+        <p>선생님이 보여 주는 <strong>QR 코드를 휴대폰 카메라로 찍으면</strong> 바로 쓰기 화면이 열려요.
+          QR을 찍기 어려우면 첫 화면의 <strong>학생 입장</strong>에 <strong>방 코드 6자리</strong>를 입력하세요.</p></li>
+      <li class="card"><h3>💌 받을 친구 고르기</h3>
+        <p>반 친구 이름이 버튼으로 나와요. 쪽지를 줄 친구의 이름을 누르세요. 친구가 많으면 <kbd>이름 찾기</kbd> 칸에 이름을 입력하면 빨리 찾을 수 있어요.</p></li>
+      <li class="card"><h3>✍️ 쪽지 쓰기</h3>
+        <ul>
+          <li>하고 싶은 말을 <strong>400자까지</strong> 쓸 수 있어요.</li>
+          <li>아래 동그라미를 눌러 <strong>쪽지 색</strong>을 고르세요.</li>
+          <li><strong>보내는 사람 이름은 써도 되고 안 써도 돼요.</strong> 비워 두면 이름 없이 붙어요.</li>
+        </ul></li>
+      <li class="card"><h3>📌 쪽지 붙이기</h3>
+        <p><kbd>쪽지 붙이기</kbd>를 누르면 끝! <kbd>다른 친구에게도 쓰기</kbd>를 눌러 여러 친구에게 계속 쓸 수 있어요.</p>
+        <div class="tip warn">친구가 속상할 말은 쓰지 않아요. 선생님이 모든 쪽지를 확인하고, 알맞지 않은 쪽지는 지울 수 있어요.</div></li>
+    </ol>
+  </section>
+
+  <!-- 선생님 -->
+  <section class="tab-panel hidden" id="teacher" role="tabpanel">
+    <div class="card notice">
+      <div class="ico">📢</div>
+      <div><h3>시작 전에 꼭! 학생들에게 먼저 이야기해 주세요</h3>
+        <p>QR을 나눠 주기 전에 <strong>욕설·비속어나 친구를 속상하게 하는 말을 쓰지 않도록</strong> 학생들과 약속을 정해 주세요.
+          이름을 쓰지 않아도 되는 익명 쪽지라서, 사전 교육이 가장 좋은 예방법입니다.</p>
+        <ul>
+          <li>사용 방법의 <a href="#student" data-go="student">학생 탭 ‘우리들의 약속’</a>을 화면에 띄워 함께 읽으면 좋아요.</li>
+          <li>앱이 흔한 욕설은 걸러 경고하지만 <strong>모든 표현을 막을 수는 없어요.</strong> 인쇄 전에 미리보기에서 쪽지를 한 번 확인하고, 알맞지 않은 쪽지는 <kbd>🗑</kbd>로 지워 주세요.</li>
+          <li>작성이 끝나면 <strong>학생 쪽지 받기</strong> 스위치를 꺼 두면 더 이상 쪽지가 들어오지 않아요.</li>
+        </ul></div>
+    </div>
+    <ol class="steps">
+      <li class="card"><h3>🔐 입장하기</h3>
+        <p>첫 화면의 <strong>선생님 입장</strong>에서 내 이름을 고르고 비밀번호를 입력하세요. 이름이 목록에 없거나 비밀번호를 잊었다면 <strong>관리자</strong>에게 등록·재설정을 요청하세요.</p></li>
+      <li class="card"><h3>📋 학생 명단 넣기 <span class="badge">명단 탭</span></h3>
+        <ul>
+          <li>이름을 <strong>한 줄에 한 명씩</strong> 쓰거나 쉼표로 구분해 붙여 넣고 <kbd>명단에 추가</kbd>를 누르세요. 엑셀에서 이름 열을 복사해 붙여도 돼요.</li>
+          <li>이미 있는 이름은 건너뛰니 여러 번 눌러도 겹치지 않아요.</li>
+          <li>오른쪽 목록에서 <strong>이름을 누르면 고칠 수 있고</strong>, <kbd>✕</kbd>를 누르면 그 학생과 <strong>받은 쪽지까지 함께 지워져요.</strong></li>
+        </ul></li>
+      <li class="card"><h3>📱 학생들에게 공유하기 <span class="badge">공유 탭</span></h3>
+        <ul>
+          <li><kbd>🔍 QR 크게 보기</kbd>를 눌러 TV·전자칠판에 띄우면 학생들이 찍고 들어와요.</li>
+          <li><strong>입장 주소</strong>나 <strong>방 코드</strong>를 복사해 학급 게시판·메신저로 보낼 수도 있어요.</li>
+          <li><strong>학생 쪽지 받기</strong> 스위치를 끄면 학생들이 더 이상 쓸 수 없어요. 작성 기간이 끝나면 꺼 두세요.</li>
+          <li><kbd>새 코드 발급</kbd>을 누르면 예전 QR·주소로는 들어올 수 없어요. 코드가 밖으로 퍼졌을 때 쓰세요.</li>
+        </ul></li>
+      <li class="card"><h3>🖨️ 확인하고 인쇄하기 <span class="badge">롤링페이퍼 탭</span></h3>
+        <ul>
+          <li>학생 이름을 누르면 <strong>A4 한 장 미리보기</strong>와 받은 쪽지 목록이 나와요. 알맞지 않은 쪽지는 <kbd>🗑</kbd>로 지우세요.</li>
+          <li><kbd>PDF 저장</kbd>은 그 학생 한 장, <kbd>전체 PDF 저장</kbd>은 <strong>학생 한 명당 한 쪽</strong>인 PDF 파일 하나를 만들어요.</li>
+          <li>쪽지가 많아도 <strong>글자 크기와 단 수가 자동으로 줄어 한 장에 다 들어가요.</strong></li>
+        </ul>
+        <div class="tip">바로 인쇄할 때는 인쇄 창에서 <strong>용지 A4 · 여백 없음 · 배경 그래픽 켜기</strong>로 맞추면 색과 스티커가 그대로 나와요. 전체 PDF는 학생 수가 많으면 1~2분 걸릴 수 있어요.</div></li>
+      <li class="card"><h3>⚙️ 설정 <span class="badge">설정 탭</span></h3>
+        <p><strong>학급 이름</strong>과 종이 오른쪽 위 도장에 들어갈 <strong>한 마디</strong>(예: 1년 동안 고마웠어!)를 바꿀 수 있어요. 처음 받은 비밀번호는 여기서 꼭 바꿔 주세요.</p></li>
+    </ol>
+  </section>
+
+  <!-- 관리자 -->
+  <section class="tab-panel hidden" id="admin" role="tabpanel">
+    <ol class="steps">
+      <li class="card"><h3>🔐 관리자 로그인</h3>
+        <p>첫 화면 오른쪽 위 <kbd>관리자</kbd>를 눌러 관리자 비밀번호로 들어가세요.</p></li>
+      <li class="card"><h3>➕ 담임 선생님 등록</h3>
+        <ul>
+          <li><strong>한 명 추가</strong>: 이름, 학급, 초기 비밀번호(4자 이상)를 입력하세요.</li>
+          <li><strong>여러 명 한 번에</strong>: 한 줄에 <kbd>학급, 이름, 비밀번호</kbd> 순서로 쓰세요. 엑셀에서 세 열을 복사해 붙여도 돼요.</li>
+          <li>등록하면 학급마다 <strong>방 코드가 자동으로 만들어져요.</strong></li>
+        </ul></li>
+      <li class="card"><h3>🛠️ 관리하기</h3>
+        <ul>
+          <li><kbd>수정</kbd>: 이름·학급 바꾸기 · <kbd>비번 재설정</kbd>: 비밀번호를 잊은 선생님께 새 비밀번호 주기</li>
+          <li>목록에서 학급마다 <strong>학생 수·쪽지 수·방 열림 상태</strong>를 한눈에 볼 수 있어요.</li>
+        </ul>
+        <div class="tip warn"><kbd>삭제</kbd>하면 그 선생님의 <strong>학생 명단과 쪽지가 모두 지워지고 되돌릴 수 없어요.</strong> 인쇄를 마친 뒤에 지우세요.</div></li>
+      <li class="card"><h3>🔒 관리자 비밀번호 바꾸기</h3>
+        <p>관리자 화면 왼쪽 아래에서 바꿀 수 있어요. 처음 비밀번호는 반드시 바꿔 주세요.</p></li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>🙋 자주 묻는 질문</h2>
+    <details class="card"><summary>학생 화면에 "방 코드를 다시 확인해 주세요"라고 나와요.</summary>
+      <p>코드를 잘못 입력했거나, 선생님이 <strong>새 코드를 발급</strong>해서 예전 코드가 사라진 경우예요. 선생님 화면 공유 탭의 최신 코드·QR로 다시 들어오세요.</p></details>
+    <details class="card"><summary>"지금은 쓸 수 없어요"라고 나와요.</summary>
+      <p>선생님이 <strong>학생 쪽지 받기</strong> 스위치를 꺼 둔 상태예요. 공유 탭에서 스위치를 켜면 바로 쓸 수 있어요.</p></details>
+    <details class="card"><summary>학생이 쓴 쪽지가 선생님 화면에 안 보여요.</summary>
+      <p>오른쪽 위 <kbd>↻ 새로고침</kbd>을 눌러 주세요. 쪽지는 구글 시트에 저장되므로 한 장 저장에 1~2초 정도 걸려요.</p></details>
+    <details class="card"><summary>비밀번호를 잊었어요.</summary>
+      <p>선생님은 <strong>관리자에게 비밀번호 재설정</strong>을 요청하세요. 관리자 비밀번호를 잊었다면 Apps Script 편집기에서 <kbd>resetAdminPassword</kbd>를 실행해 초기화할 수 있어요(설치한 분이 진행).</p></details>
+    <details class="card"><summary>인쇄했더니 색이 안 나오거나 두 장으로 나뉘어요.</summary>
+      <p>인쇄 창의 <strong>설정 더보기</strong>에서 <strong>용지 A4, 여백 없음, 배경 그래픽 켜기</strong>를 확인하세요. 그래도 어긋나면 <kbd>PDF 저장</kbd>으로 받은 파일을 인쇄하면 가장 정확해요.</p></details>
+    <details class="card"><summary>쪽지가 아주 많으면 글자가 너무 작아지지 않나요?</summary>
+      <p>쪽지 수에 맞춰 단을 늘리고 글자를 줄여 A4 한 장에 맞춥니다. 25장 정도까지는 무리 없이 읽히는 크기로 들어가요. 그보다 훨씬 많으면 미리보기로 확인해 보세요.</p></details>
+  </section>
+
+  <div class="cta">
+    <a class="btn primary lg" href="./">시작하러 가기</a>
+  </div>
+</main>
+<footer style="text-align:center;color:var(--muted);font-size:13px;padding:30px 0 40px">© <span id="yr"></span> 우리 반 롤링페이퍼 · 마음을 한 장에 담습니다</footer>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  /* ── 역할 탭 (Lucian #039) ── */
+  (function () {
+    var root = document.querySelector('.u039');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.u039-tab'));
+    var pill = root.querySelector('.u039-pill');
+    var cur = 0;
+    function movePill(animate) {
+      var t = tabs[cur];
+      if (!animate) pill.style.transition = 'none';
+      pill.style.setProperty('--x', t.offsetLeft + 'px');
+      pill.style.setProperty('--w', t.offsetWidth + 'px');
+      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+    }
+    function select(i, focus, push) {
+      cur = i;
+      tabs.forEach(function (t, k) {
+        t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1;
+        document.getElementById(t.dataset.panel).classList.toggle('hidden', k !== i);
+      });
+      if (focus) tabs[i].focus();
+      movePill(true);
+      if (push) history.replaceState(null, '', '#' + tabs[i].dataset.panel);
+    }
+    document.querySelectorAll('[data-go]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var k = tabs.findIndex(function (t) { return t.dataset.panel === a.dataset.go; });
+        select(k, false, true); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    tabs.forEach(function (t, i) {
+      t.setAttribute('aria-controls', t.dataset.panel);
+      t.addEventListener('click', function () { select(i, false, true); });
+      t.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, true, true); }
+      });
+    });
+    var start = tabs.findIndex(function (t) { return '#' + t.dataset.panel === location.hash; });
+    select(start < 0 ? 0 : start);
+    if (start >= 0) setTimeout(function () { window.scrollTo(0, 0); }, 0);
+    movePill(false);
+    window.addEventListener('hashchange', function () {
+      var k = tabs.findIndex(function (t) { return '#' + t.dataset.panel === location.hash; });
+      if (k >= 0 && k !== cur) { select(k); window.scrollTo(0, 0); }
+    });
+    window.addEventListener('resize', function () { movePill(false); });
+    document.fonts && document.fonts.ready.then(function () { movePill(false); });
+  })();
+</script>
+</body>
+</html>
